@@ -5,3 +5,5 @@ src/vision/detections
 src/proto.py
 doc/*.docx
 doc/*.xlsx
+log/
+doc/

@@ -118,7 +118,7 @@ void loop() {
   float x_mg = scale_x*(mag.m.x - m_x_offset)/6842.0f;
   float y_mg = scale_y*(mag.m.y - m_y_offset)/6842.0f;
   float z_mg = (scale_x+scale_y)/2 * mag.m.z/6842.0f;
-  float degree = atan2(y_mg,x_mg)*(180/PI);
+  float degree = atan2(y_mg,x_mg);
   float x_g = (imu.g.x - g_x_offset)*8.75*0.001;
   float y_g = (imu.g.y - g_y_offset)*8.75*0.001;
   float z_g = (imu.g.z - g_z_offset)*8.75*0.001;

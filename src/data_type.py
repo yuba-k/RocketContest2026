@@ -14,13 +14,21 @@ class MissionState(Enum):
 
 
 @dataclass(frozen=True)
+class PinStatus:
+    """IF-008: 物理ピン（着地・分離検知スイッチ）の状態"""
+    timestamp: float
+    is_triggered: bool      # デバウンス確定後の状態（True = 着地/分離検知済み）
+    raw_level: bool         # 生のGPIO論理レベル（ログデバッグ用）
+
+
+@dataclass(frozen=True)
 class ImuData:
     """IF-001/002: Arduino Pro Mini (Pololu 2738) からUART受信する姿勢・加速度データ"""
     timestamp: float
     roll: float       # [rad] ロール角
     pitch: float      # [rad] ピッチ角
     yaw: float        # [rad] ヨー角（方位角）
-    degree: float     # [rad] 方位角
+    heading: float     # [rad] 方位角 (0~2pi)
 
 
 @dataclass(frozen=True)

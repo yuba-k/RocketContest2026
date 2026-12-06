@@ -29,5 +29,5 @@ flowchart LR
 |IF-002|ArduinoProMini|Pololu-2738|I2C|Bidirectional|
 |IF-003|RaspberryPiZero2W|TCA9548A|I2C|Bidirectional|
 |IF-004|TCA9548A(0x70)|AS5600|I2C|Bidirectional|
-|TF-005|TCA9548A(0x71)|AS5600|I2C|Bidirectional|
-|TF-006|RaspberryPiZero2W|RaspberryPiAICamera|CSI|Bidirectional|
+|IF-005|TCA9548A(0x71)|AS5600|I2C|Bidirectional|
+|IF-006|RaspberryPiZero2W|RaspberryPiAICamera|CSI|Bidirectional|

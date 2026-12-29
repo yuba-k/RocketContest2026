@@ -80,7 +80,8 @@ class ImuReader:
             self._ser.close()
             self._ser = None
 
-    def parse(self, data: str) -> Dict[str, float]:
+    @staticmethod
+    def parse(data: str) -> Dict[str, float]:
         parsed = data.split(",")
         if len(parsed) < 4:
             raise ValueError(f"Invalid IMU packet: {data!r}")

@@ -32,7 +32,6 @@ class Encoder:
         self._prev_angle_left, self._prev_angle_right = self._get_angle()
 
     def _get_angle(self) -> tuple[float, float]:
-        # AS5600.angle は 0..4095 の12bit値（ライブラリ仕様に合わせて要確認）
         scale = 360.0 / self._COUNTS_PER_REV
         angle_left = self._sign_left * self._sensor_left.angle * scale
         angle_right = self._sign_right * self._sensor_right.angle * scale

@@ -1,61 +1,43 @@
-import math
-import board
+import time
+from typing import Optional
+
 import adafruit_as5600
 import adafruit_tca9548a
+import board
+
+from src.data_type import EncoderRawData
 
 
-class Encoder:
-    _COUNTS_PER_REV = 4096.0
+class EncoderReader:
+    """IF-003~005: TCA9548A経由で左右AS5600の12bit生角度を読み取るクラス"""
 
     def __init__(
         self,
-        radius: float,
         i2c=None,
         ch_left: int = 0,
         ch_right: int = 1,
-        invert_left: bool = True,
-        invert_right: bool = False,
+        retries: int = 2,
     ) -> None:
         try:
             self._i2c = i2c if i2c is not None else board.I2C()
             self._tca = adafruit_tca9548a.TCA9548A(self._i2c)
             self._sensor_left = adafruit_as5600.AS5600(self._tca[ch_left])
             self._sensor_right = adafruit_as5600.AS5600(self._tca[ch_right])
-            self._radius = radius
-            self._sign_left = -1.0 if invert_left else 1.0
-            self._sign_right = -1.0 if invert_right else 1.0
-            self.reset_base()
+            self._retries = retries
         except Exception as e:
             raise RuntimeError(f"エンコーダの初期化に失敗: {e}") from e
 
-    def reset_base(self) -> None:
-        self._prev_angle_left, self._prev_angle_right = self._get_angle()
-
-    def _get_angle(self) -> tuple[float, float]:
-        scale = 360.0 / self._COUNTS_PER_REV
-        angle_left = self._sign_left * self._sensor_left.angle * scale
-        angle_right = self._sign_right * self._sensor_right.angle * scale
-        return angle_left, angle_right
-
-    @staticmethod
-    def _angle_diff(current: float, previous: float) -> float:
-        delta = current - previous
-        if delta > 180.0:
-            delta -= 360.0
-        elif delta < -180.0:
-            delta += 360.0
-        return delta
-
-    def get_delta_distance(self) -> tuple[float, float]:
-        angle_left, angle_right = self._get_angle()
-
-        delta_angle_left = self._angle_diff(angle_left, self._prev_angle_left)
-        delta_angle_right = self._angle_diff(angle_right, self._prev_angle_right)
-
-        self._prev_angle_left = angle_left
-        self._prev_angle_right = angle_right
-
-        distance_left = self._radius * math.radians(delta_angle_left)
-        distance_right = self._radius * math.radians(delta_angle_right)
-
-        return distance_left, distance_right
+    def read(self) -> Optional[EncoderRawData]:
+        """左右の12bit生値 (0 ~ 4095) を取得する。I2Cエラー時はNoneを返す"""
+        for _ in range(self._retries + 1):
+            try:
+                left_raw = int(self._sensor_left.angle)
+                right_raw = int(self._sensor_right.angle)
+                return EncoderRawData(
+                    timestamp=time.monotonic(),
+                    left_raw=left_raw,
+                    right_raw=right_raw,
+                )
+            except OSError:
+                time.sleep(0.002)
+        return None
